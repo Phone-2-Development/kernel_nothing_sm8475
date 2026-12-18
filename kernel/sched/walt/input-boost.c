@@ -50,7 +50,7 @@ static struct workqueue_struct *input_boost_wq;
 
 static struct work_struct input_boost_work;
 
-static bool sched_boost_active;
+static int sched_boost_active;
 
 static struct delayed_work input_boost_rem;
 static u64 last_input_time;
@@ -105,7 +105,8 @@ static void update_policy_online(void)
 
 static void do_input_boost_rem(struct work_struct *work)
 {
-	unsigned int i, ret;
+	unsigned int i;
+	int ret;
 	struct cpu_sync *i_sync_info;
 
 	/* Reset the input_boost_min for all CPUs in the system */
@@ -119,22 +120,23 @@ static void do_input_boost_rem(struct work_struct *work)
 	update_policy_online();
 
 	if (sched_boost_active) {
-		ret = sched_set_boost(0);
-		if (!ret)
-			pr_err("input-boost: sched boost disable failed\n");
-		sched_boost_active = false;
+		ret = sched_set_boost(-sched_boost_active);
+		if (ret)
+			pr_err("sched boost disable failed\n");
+		sched_boost_active = 0;
 	}
 }
 
 static void do_input_boost(struct work_struct *work)
 {
-	unsigned int cpu, ret;
+	unsigned int cpu;
+	int ret;
 	struct cpu_sync *i_sync_info;
 
 	cancel_delayed_work_sync(&input_boost_rem);
 	if (sched_boost_active) {
-		sched_set_boost(0);
-		sched_boost_active = false;
+		sched_set_boost(-sched_boost_active);
+		sched_boost_active = 0;
 	}
 
 	/* Set the input_boost_min for all CPUs in the system */
@@ -149,11 +151,13 @@ static void do_input_boost(struct work_struct *work)
 
 	/* Enable scheduler boost to migrate tasks to big cluster */
 	if (sysctl_sched_boost_on_input > 0) {
-		ret = sched_set_boost(sysctl_sched_boost_on_input);
+		int type = sysctl_sched_boost_on_input;
+
+		ret = sched_set_boost(type);
 		if (ret)
-			pr_err("input-boost: sched boost enable failed\n");
+			pr_err("sched boost enable failed\n");
 		else
-			sched_boost_active = true;
+			sched_boost_active = type;
 	}
 
 	queue_delayed_work(input_boost_wq, &input_boost_rem,
