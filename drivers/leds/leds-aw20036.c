@@ -462,7 +462,7 @@ static int aw20036_hw_reset(struct aw20036 *aw20036)
 
 static int aw20036_hw_off(struct aw20036 *aw20036)
 {
-	pr_info("%s: enter\n", __func__);
+	pr_debug("%s: enter\n", __func__);
 	if (aw20036 && gpio_is_valid(aw20036->reset_gpio)) {
 		gpio_set_value_cansleep(aw20036->reset_gpio, 0);
 		msleep(1);
@@ -2244,10 +2244,10 @@ static int aw20036_i2c_remove(struct i2c_client *i2c)
 static int aw20036_suspend(struct device *dev)
 {
 	struct aw20036 *aw20036 = dev_get_drvdata(dev);
-	pr_info("%s vip %d fact %d always %d (%d)\n", __func__, aw20036->vip_notification,
+	pr_debug("%s vip %d fact %d always %d (%d)\n", __func__, aw20036->vip_notification,
 		aw20036->factory_test, aw20036->always_on, aw20036->suspend);
 	if((aw20036->vip_notification !=1) && (aw20036->factory_test !=1) && (aw20036->always_on !=1)){
-		pr_info("%s goto suspend\n", __func__);
+		pr_debug("%s goto suspend\n", __func__);
 		atomic_set(&aw20036->hw_init, 1);
 		aw20036_hw_off(aw20036);
 		aw20036->operating_mode =0;
@@ -2258,9 +2258,9 @@ static int aw20036_suspend(struct device *dev)
 static int aw20036_resume(struct device *dev)
 {
 	struct aw20036 *aw20036 = dev_get_drvdata(dev);
-	pr_info("%s (%d)\n", __func__, aw20036->suspend);
+	pr_debug("%s (%d)\n", __func__, aw20036->suspend);
 	if(aw20036->suspend == 1){
-		pr_info("%s is suspend\n", __func__);
+		pr_debug("%s is suspend\n", __func__);
 		/* aw20036_hw_reset(aw20036);*/
 		/* aw20036_led_init(aw20036);*/
 		/* Change to aw20036_hw_reinit*/
