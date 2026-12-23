@@ -951,16 +951,21 @@ static int qti_amoled_ecm_probe(struct platform_device *pdev)
 				: ECM_SDAM0_SAMPLE_START_ADDR;
 	}
 
+	rc = qti_amoled_register_panel_notifier(ecm);
+	if (rc < 0)
+		return rc;
+
 	hwmon_dev = devm_hwmon_device_register_with_groups(&pdev->dev,
 				"amoled_ecm", ecm, amoled_ecm_groups);
 	if (IS_ERR_OR_NULL(hwmon_dev)) {
 		rc = PTR_ERR(hwmon_dev);
 		pr_err("failed to register hwmon device for amoled-ecm, rc=%d\n",
 				rc);
+		qti_amoled_unregister_panel_notifier(ecm);
 		return rc;
 	}
 
-	return qti_amoled_register_panel_notifier(ecm);
+	return 0;
 }
 
 static int qti_amoled_ecm_remove(struct platform_device *pdev)
