@@ -2249,8 +2249,10 @@ static int aw20036_suspend(struct device *dev)
 	if((aw20036->vip_notification !=1) && (aw20036->factory_test !=1) && (aw20036->always_on !=1)){
 		pr_debug("%s goto suspend\n", __func__);
 		atomic_set(&aw20036->hw_init, 1);
-		aw20036_hw_off(aw20036);
-		aw20036->operating_mode =0;
+		if (aw20036->operating_mode != 0) {
+			aw20036_hw_off(aw20036);
+			aw20036->operating_mode =0;
+		}
 		aw20036->suspend =1;
 	}
 	return 0;
