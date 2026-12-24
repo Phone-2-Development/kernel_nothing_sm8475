@@ -653,7 +653,7 @@ static void goodix_panel_state_chg_callback(enum panel_event_notifier_tag tag,
 
 	if (!notification || !notification->notif_data.early_trigger)
 		return ;
-	pr_info("[info] %s go to the goodix_fb_state_chg_callback type = %d\n",
+	pr_debug("[info] %s go to the goodix_fb_state_chg_callback type = %d\n",
 			__func__, (int)notification->notif_type);
 	gf_dev = pvt_data;
 	if (gf_dev) {
@@ -683,7 +683,7 @@ static void goodix_panel_state_chg_callback(enum panel_event_notifier_tag tag,
 			}
 			break;
 		default:
-			pr_info("%s defalut\n", __func__);
+			pr_debug("%s defalut\n", __func__);
 			break;
 		}
 	}
